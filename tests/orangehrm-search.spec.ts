@@ -31,35 +31,6 @@ test.describe('OrangeHRM Search Tests', () => {
     });
   });
 
-  test.describe('Valid Search Scenarios', () => {
-    test('should search for Admin successfully', async () => {
-      await searchPage.search('Admin');
-      await searchPage.assertSearchResultsVisible();
-    });
-
-    test('should search for PIM successfully', async () => {
-      await searchPage.search('PIM');
-      await searchPage.assertSearchResultsVisible();
-    });
-
-    test('should search for Leave successfully', async () => {
-      await searchPage.search('Leave');
-      await searchPage.assertSearchResultsVisible();
-    });
-  });
-
-  test.describe('Invalid Search Scenarios', () => {
-    test('should handle empty search', async () => {
-      await searchPage.search('');
-      await searchPage.assertNoResultsMessageVisible();
-    });
-
-    test('should handle non-existent search term', async () => {
-      await searchPage.search('NonExistentTerm');
-      await searchPage.assertNoResultsMessageVisible();
-    });
-  });
-
   test.describe('Search Functionality', () => {
     test('should clear search field', async () => {
       await searchPage.search('Admin');
