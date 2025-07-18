@@ -36,6 +36,20 @@ npm install
 npx playwright install
 ```
 
+### Git Hooks Setup
+The project uses Husky for automated quality checks:
+- **Pre-commit**: Runs linting and tests before each commit
+- **Commit-msg**: Validates commit message format
+
+```bash
+# Commit message format
+type(scope): description
+# Examples:
+feat(auth): add login functionality
+fix(search): resolve case sensitivity issue
+docs(readme): update installation instructions
+```
+
 ### Run Tests
 ```bash
 # Run all OrangeHRM tests
@@ -116,6 +130,7 @@ npm run test:orangehrm-all
 - **CI/CD Ready**: Jenkins, GitHub Actions compatible
 - **Comprehensive Reporting**: HTML and Allure reports
 - **TypeScript**: Strong typing for maintainability
+- **Git Hooks**: Husky for pre-commit linting and testing
 
 ## 🎯 Target Application
 
@@ -124,4 +139,4 @@ npm run test:orangehrm-all
 ---
 
 **Framework Version**: 1.0.0  
-**Testing Tool**: Playwright with TypeScript # Test comment
+**Testing Tool**: Playwright with TypeScript
