@@ -59,6 +59,46 @@ test.describe('OrangeHRM Login Tests', () => {
     });
   });
 
+  test.describe('Disabled Account Login Scenarios', () => {
+    test('should show error when trying to login with disabled account', async () => {
+      await loginPage.login('DisabledUser', 'password123');
+      await loginPage.assertLoginFailed();
+    });
+
+    test('should show specific error message for disabled account', async () => {
+      await loginPage.login('DisabledUser', 'password123');
+      await loginPage.assertLoginFailed();
+      await loginPage.assertErrorMessageContains('Account disabled');
+    });
+
+    test('should prevent login with disabled admin account', async () => {
+      await loginPage.login('DisabledAdmin', 'admin123');
+      await loginPage.assertLoginFailed();
+    });
+
+    test('should show error for disabled account with correct password', async () => {
+      await loginPage.login('DisabledUser', 'correctpassword');
+      await loginPage.assertLoginFailed();
+    });
+  });
+
+  test.describe('Security Tests', () => {
+    test('should handle XSS attempts in username', async () => {
+      await loginPage.login('<script>alert("xss")</script>', 'admin123');
+      await loginPage.assertLoginFailed();
+    });
+
+    test('should handle SQL injection in username', async () => {
+      await loginPage.login("' OR '1'='1", 'admin123');
+      await loginPage.assertLoginFailed();
+    });
+
+    test('should handle SQL injection in password', async () => {
+      await loginPage.login('Admin', "' OR '1'='1");
+      await loginPage.assertLoginFailed();
+    });
+  });
+
   test.describe('Form Behavior', () => {
     test('should clear error message on new input', async () => {
       await loginPage.login('InvalidUser', 'wrongpassword');

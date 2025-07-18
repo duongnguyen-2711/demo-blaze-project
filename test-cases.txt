@@ -1,0 +1,76 @@
+ORANGEHRM TEST CASES
+====================
+
+Total Tests: 78 (26 unique test cases × 3 browsers: Chrome, Firefox, Safari)
+
+LOGIN TESTS
+-----------
+UI Elements Validation:
+- should display all login form elements
+- should have empty fields on page load
+
+Valid Login Scenarios:
+- should login successfully with valid credentials
+- should redirect to dashboard after successful login
+
+Invalid Login Scenarios:
+- should show error for invalid username
+- should show error for invalid password
+- should show error for empty username
+- should show error for empty password
+
+Disabled Account Login Scenarios:
+- should show error when trying to login with disabled account
+- should show specific error message for disabled account
+- should prevent login with disabled admin account
+- should show error for disabled account with correct password
+
+Security Tests:
+- should handle XSS attempts in username
+- should handle SQL injection in username
+- should handle SQL injection in password
+
+Form Behavior:
+- should clear error message on new input
+- should maintain form state after failed login
+
+SEARCH TESTS
+------------
+UI Elements Validation:
+- should display search field
+- should have empty search field on page load
+
+Valid Search Scenarios:
+- should search for Admin successfully
+- should search for PIM successfully
+- should search for Leave successfully
+
+Invalid Search Scenarios:
+- should handle empty search
+- should handle non-existent search term
+
+Search Functionality:
+- should clear search field
+- should update search results as user types
+
+TEST DISTRIBUTION
+----------------
+Login Tests: 16 test cases × 3 browsers = 48 total tests
+Search Tests: 10 test cases × 3 browsers = 30 total tests
+
+BROWSER COVERAGE
+----------------
+- Chrome (Chromium): 26 tests
+- Firefox: 26 tests
+- Safari (WebKit): 26 tests
+
+TEST CATEGORIES
+---------------
+✅ UI Elements Validation (4 tests)
+✅ Valid Scenarios (5 tests)
+✅ Invalid Scenarios (7 tests)
+✅ Disabled Account Scenarios (4 tests) ← NEW
+✅ Security Tests (3 tests)
+✅ Form Behavior (3 tests)
+
+Total: 26 unique test cases covering essential OrangeHRM functionality including disabled account scenarios 
