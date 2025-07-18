@@ -1,0 +1,32 @@
+[
+  {
+    "testCase": "Valid login",
+    "email": "quan.tran@shopback.com",
+    "password": "Vuquan088",
+    "expectedResult": "success"
+  },
+  {
+    "testCase": "Invalid email",
+    "email": "invalid@email.com",
+    "password": "Vuquan088",
+    "expectedResult": "failure"
+  },
+  {
+    "testCase": "Invalid password",
+    "email": "quan.tran@shopback.com",
+    "password": "wrongpassword",
+    "expectedResult": "failure"
+  },
+  {
+    "testCase": "Empty email",
+    "email": "",
+    "password": "Vuquan088",
+    "expectedResult": "failure"
+  },
+  {
+    "testCase": "Empty password",
+    "email": "quan.tran@shopback.com",
+    "password": "",
+    "expectedResult": "failure"
+  }
+] 

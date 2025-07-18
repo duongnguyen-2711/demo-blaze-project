@@ -1,0 +1,199 @@
+{
+  "validSearchTerms": [
+    {
+      "searchTerm": "Admin",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "PIM",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Leave",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Time",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Recruitment",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "My Info",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Performance",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Dashboard",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Directory",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Maintenance",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Buzz",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    }
+  ],
+  "partialSearchTerms": [
+    {
+      "searchTerm": "Ad",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "PI",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Lea",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Tim",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Rec",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "My",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Perf",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Dash",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Dir",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Main",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Buz",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    }
+  ],
+  "invalidSearchTerms": [
+    {
+      "searchTerm": "InvalidMenu",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    },
+    {
+      "searchTerm": "XYZ",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    },
+    {
+      "searchTerm": "RandomText",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    }
+  ],
+  "edgeCases": [
+    {
+      "searchTerm": "",
+      "expectedResult": "all_visible",
+      "expectedCount": 11
+    },
+    {
+      "searchTerm": "   ",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    },
+    {
+      "searchTerm": "a",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "A",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    }
+  ],
+  "specialCharacters": [
+    {
+      "searchTerm": "Admin<script>alert('xss')</script>",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    },
+    {
+      "searchTerm": "Admin' OR '1'='1",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    },
+    {
+      "searchTerm": "Admin; DROP TABLE users;",
+      "expectedResult": "not_visible",
+      "expectedCount": 0
+    }
+  ],
+  "caseSensitivity": [
+    {
+      "searchTerm": "admin",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "ADMIN",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "Admin",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "pim",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    },
+    {
+      "searchTerm": "PIM",
+      "expectedResult": "visible",
+      "expectedCount": 1
+    }
+  ]
+} 
