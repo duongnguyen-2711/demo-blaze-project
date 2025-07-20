@@ -1,142 +1,183 @@
-# OrangeHRM Test Automation Framework
+# OrangeHRM Playwright Test Suite
 
-A comprehensive end-to-end test automation framework for OrangeHRM demo application using Playwright with TypeScript.
+A comprehensive test suite for OrangeHRM demo application using Playwright with TypeScript.
 
-## 🎯 Challenge Overview
+## Features
 
-This framework demonstrates:
-- **Test Case Documentation** - Comprehensive test cases for Login and Search features
-- **End-to-End Automation Framework** - Scalable framework with modern testing tools
-- **Automation Implementation Demo** - Working automation scripts with validations
+- **Cross-browser testing** (Chrome, Firefox, Safari)
+- **Data-driven tests** for login and search functionality
+- **Page Object Model** implementation
+- **Custom test fixtures** for easy setup and teardown
+- **Environment-based configuration** supporting dev, staging, and prod
+- **Comprehensive test coverage** including security and edge cases
+- **GitLab CI/CD integration** with automated testing
 
-## 🏗️ Project Structure
+## Environment Configuration
+
+The test suite supports multiple environments through environment variables:
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `ENVIRONMENT` or `ENV` | Target environment (dev, staging, prod) | `prod` |
+| `BASE_URL` | Custom base URL (overrides environment defaults) | (varies by environment) |
+
+### Environment URLs
+
+| Environment | Default URL |
+|-------------|-------------|
+| **Development** | `https://dev-demo.orangehrmlive.com` |
+| **Staging** | `https://staging-demo.orangehrmlive.com` |
+| **Production** | `https://opensource-demo.orangehrmlive.com` |
+
+### Usage Examples
+
+```bash
+# Run tests in production (default)
+npm test
+# OR
+npm run test:prod
+
+# Run tests in development
+npm run test:dev
+
+# Run tests in staging
+npm run test:staging
+# OR
+ENVIRONMENT=staging npm test
+
+# Run tests in production
+npm run test:prod
+# OR
+ENVIRONMENT=prod npm test
+
+# Use custom URL
+BASE_URL=https://my-custom-app.com npm test
+
+# Combine environment with custom URL override
+ENVIRONMENT=staging BASE_URL=https://my-staging-app.com npm test
+```
+
+### Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm test` | Run all tests (production environment) |
+| `npm run test:dev` | Run tests in development environment |
+| `npm run test:staging` | Run tests in staging environment |
+| `npm run test:prod` | Run tests in production environment |
+| `npm run test:smoke` | Run smoke tests only |
+| `npm run test:api` | Run API tests only |
+| `npm run test:performance` | Run performance tests only |
+
+## Project Structure
 
 ```
 test-prj/
-├── src/pages/                    # Page Object Model
-│   ├── basePage.ts              # Base page utilities
-│   ├── orangeHRMLoginPage.ts    # Login page object
-│   └── orangeHRMSearchPage.ts   # Search page object
-├── test-data/                   # Test data files
-│   ├── orangehrm-login-data.json
-│   └── orangehrm-search-data.json
-├── tests/                       # Test specifications
-│   ├── orangehrm-login.spec.ts
-│   ├── orangehrm-search.spec.ts
-│   ├── orangehrm-login-data-driven.spec.ts
-│   └── orangehrm-search-data-driven.spec.ts
-└── playwright.config.ts         # Playwright configuration
+├── src/
+│   ├── pages/
+│   │   ├── basePage.ts
+│   │   ├── loginPage.ts
+│   │   └── searchPage.ts
+│   ├── config/
+│   │   └── env.ts
+│   └── factories/
+│       └── userFactory.ts
+├── tests/
+│   ├── login.spec.ts
+│   ├── search.spec.ts
+│   ├── api-tests.spec.ts
+│   ├── performance-tests.spec.ts
+│   └── support/
+│       └── fixtures.ts
+├── test-data/
+│   ├── login-test-data.json
+│   └── search-test-data.json
+├── test-results/
+├── playwright-report/
+├── allure-results/
+├── package.json
+├── package-lock.json
+├── playwright.config.ts
+├── tsconfig.json
+├── eslint.config.mjs
+└── README.md
 ```
 
-## 🚀 Quick Start
+## Installation
 
-### Installation
 ```bash
 npm install
 npx playwright install
 ```
 
-### Git Hooks Setup
-The project uses Husky for automated quality checks:
-- **Pre-commit**: Runs linting and tests before each commit
-- **Commit-msg**: Validates commit message format
+## Running Tests
 
+### All tests
 ```bash
-# Commit message format
-type(scope): description
-# Examples:
-feat(auth): add login functionality
-fix(search): resolve case sensitivity issue
-docs(readme): update installation instructions
+npm test
 ```
 
-### Run Tests
+### Specific browser
 ```bash
-# Run all OrangeHRM tests
-npm run test:orangehrm
-
-# Run specific test suites
-npm run test:orangehrm-login
-npm run test:orangehrm-search
-
-# Run with headed browser
-npm run test:orangehrm -- --headed
+npm run test:chromium
+npm run test:firefox
+npm run test:webkit
 ```
 
-## 🧪 Test Coverage
+### Running by Test Tags
 
-### Login Functionality
-- ✅ Valid login scenarios
-- ✅ Invalid credentials handling
-- ✅ Edge cases (empty fields, special characters)
-- ✅ Security tests (XSS, SQL injection)
-- ✅ Performance and accessibility tests
+The test suite supports running tests by specific tags for targeted testing:
 
-### Search Functionality
-- ✅ Valid search terms
-- ✅ Partial search matching
-- ✅ Invalid search handling
-- ✅ Case sensitivity tests
-- ✅ Cross-browser compatibility
-
-## 📊 Reports
-
+#### Essential Test Tags
 ```bash
-# Generate HTML report
-npm run test:orangehrm-all
-npx playwright show-report
+# Run smoke tests (critical path tests)
+npm run test:smoke
 
-# Generate Allure report
-npm run test:orangehrm-report
-npx allure serve allure-results
+# Run API tests
+npm run test:api
+
+# Run performance tests
+npm run test:performance
+
+# Run tests in debug mode
+npm run test:debug
 ```
 
-## 🎯 Demo Scripts
-
+#### Advanced Tag Usage
 ```bash
-# Basic login demo
-npm run test:orangehrm-login -- --grep "should login successfully"
+# Run tests with multiple tags
+npx playwright test --grep="@api @smoke"
 
-# Search functionality demo
-npm run test:orangehrm-search -- --grep "should find.*in search results"
+# Run tests excluding specific tags
+npx playwright test --grep-invert="@performance"
 
-# Complete demo suite
-npm run test:orangehrm-all
+# Run tests with custom tag combinations
+npx playwright test --grep="@smoke|@api"
 ```
 
-## 📝 Test Case Documentation
+### Linting
+```bash
+npm run lint
+```
 
-### Login Test Cases
+### Test Tag Support
 
-| Test Case ID | Test Case Title | Test Steps | Test Data | Expected Result |
-|--------------|-----------------|------------|-----------|-----------------|
-| LOGIN_001 | Valid Login | 1. Navigate to login page<br>2. Enter valid credentials<br>3. Click login | Username: Admin<br>Password: admin123 | User logged in successfully |
-| LOGIN_002 | Invalid Username | 1. Navigate to login page<br>2. Enter invalid username<br>3. Click login | Username: InvalidUser<br>Password: admin123 | Error message displayed |
-| LOGIN_003 | Empty Username | 1. Navigate to login page<br>2. Leave username empty<br>3. Click login | Username: (empty)<br>Password: admin123 | Required field error |
+The GitLab CI pipeline supports running tests by tags using environment variables:
 
-### Search Test Cases
+```bash
+# Run smoke tests (critical path)
+TEST_TAG="@smoke"
 
-| Test Case ID | Test Case Title | Test Steps | Test Data | Expected Result |
-|--------------|-----------------|------------|-----------|-----------------|
-| SEARCH_001 | Valid Search Term | 1. Login to application<br>2. Enter valid search term<br>3. Click search | Search: "Admin" | Menu item found |
-| SEARCH_002 | Partial Search | 1. Login to application<br>2. Enter partial term<br>3. Click search | Search: "Ad" | Matching items found |
-| SEARCH_003 | Invalid Search | 1. Login to application<br>2. Enter invalid term<br>3. Click search | Search: "InvalidTerm" | No results message |
+# Run API tests
+TEST_TAG="@api"
 
-## 🔧 Framework Features
+# Run performance tests
+TEST_TAG="@performance"
 
-- **Page Object Model**: Separates locators from test logic
-- **Data-Driven Testing**: External JSON test data
-- **Cross-Browser Support**: Chrome, Firefox, Safari
-- **CI/CD Ready**: Jenkins, GitHub Actions compatible
-- **Comprehensive Reporting**: HTML and Allure reports
-- **TypeScript**: Strong typing for maintainability
-- **Git Hooks**: Husky for pre-commit linting and testing
-
-## 🎯 Target Application
-
-**OrangeHRM Demo**: https://opensource-demo.orangehrmlive.com/
-
----
-
-**Framework Version**: 1.0.0  
-**Testing Tool**: Playwright with TypeScript
+# Run tests with custom browser
+BROWSER="chromium"
+BROWSER="firefox"
+BROWSER="webkit"
+```

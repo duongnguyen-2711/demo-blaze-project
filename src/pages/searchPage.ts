@@ -1,7 +1,8 @@
-import { Page, expect } from '@playwright/test';
+import { Page } from '@playwright/test';
 import { BasePage } from './basePage';
+import { getBaseUrl } from '../config/env';
 
-export class OrangeHRMSearchPage extends BasePage {
+export class SearchPage extends BasePage {
   // Locators
   private readonly searchField = '[placeholder="Search"]';
   private readonly searchBtn = '.oxd-main-menu-item';
@@ -22,7 +23,28 @@ export class OrangeHRMSearchPage extends BasePage {
 
   constructor(page: Page) {
     super(page);
-    this.defaultUrl = 'https://opensource-demo.orangehrmlive.com/web/index.php/dashboard/index';
+    this.defaultUrl = `${getBaseUrl()}/web/index.php/dashboard/index`;
+  }
+
+  // Locator getters
+  get searchFieldLocator() {
+    return this.page.locator(this.searchField);
+  }
+
+  get searchBtnLocator() {
+    return this.page.locator(this.searchBtn);
+  }
+
+  get searchResultsLocator() {
+    return this.page.locator(this.searchResults);
+  }
+
+  get noResultsMessageLocator() {
+    return this.page.locator(this.noResultsMessage);
+  }
+
+  get searchIconLocator() {
+    return this.page.locator(this.searchIcon);
   }
 
   // Navigation
@@ -98,47 +120,8 @@ export class OrangeHRMSearchPage extends BasePage {
     await this.clickSearchIcon();
   }
 
-  // Validations
-  async assertSearchFieldVisible() {
-    await expect(this.page.locator(this.searchField)).toBeVisible();
-  }
-
-  async assertSearchFieldEmpty() {
-    await expect(this.page.locator(this.searchField)).toHaveValue('');
-  }
-
-  async assertSearchFieldHasValue(expectedValue: string) {
-    await expect(this.page.locator(this.searchField)).toHaveValue(expectedValue);
-  }
-
-  async assertSearchResultsVisible() {
-    await expect(this.page.locator(this.searchResults)).toBeVisible();
-  }
-
-  async assertNoResultsMessageVisible() {
-    await expect(this.page.locator(this.noResultsMessage)).toBeVisible();
-  }
-
-  async assertSearchResultContains(expectedText: string) {
-    await expect(this.page.locator(this.searchResults)).toContainText(expectedText);
-  }
-
-  async assertMenuVisible(menuName: string) {
-    const menuLocator = this.getMenuLocator(menuName);
-    await expect(this.page.locator(menuLocator)).toBeVisible();
-  }
-
-  async assertMenuNotVisible(menuName: string) {
-    const menuLocator = this.getMenuLocator(menuName);
-    await expect(this.page.locator(menuLocator)).not.toBeVisible();
-  }
-
-  async assertSearchIconVisible() {
-    await expect(this.page.locator(this.searchIcon)).toBeVisible();
-  }
-
   // Helper methods
-  private getMenuLocator(menuName: string): string {
+  getMenuLocator(menuName: string) {
     const menuMap: { [key: string]: string } = {
       'Admin': this.adminMenu,
       'PIM': this.pimMenu,
@@ -152,7 +135,8 @@ export class OrangeHRMSearchPage extends BasePage {
       'Maintenance': this.maintenanceMenu,
       'Buzz': this.buzzMenu
     };
-    return menuMap[menuName] || '';
+    const selector = menuMap[menuName] || '';
+    return this.page.locator(selector);
   }
 
   // Wait for elements

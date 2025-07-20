@@ -1,11 +1,13 @@
 import { Page, expect, Locator } from '@playwright/test';
+import { getBaseUrl } from '../config/env';
 
 export class BasePage {
   public readonly page: Page;
-  protected defaultUrl: string = 'https://opensource-demo.orangehrmlive.com/';
+  protected defaultUrl: string;
 
   constructor(page: Page) {
     this.page = page;
+    this.defaultUrl = getBaseUrl();
   }
 
   async goto(url?: string) {

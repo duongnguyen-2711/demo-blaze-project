@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { getBaseUrl } from './src/config/env';
 
 const getProjects = () => {
   const browserFilter = process.env.BROWSER || 'all';
@@ -54,12 +55,14 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [
     ['html'],
-    ['allure-playwright']
+    ['junit', { outputFile: 'test-results/junit.xml' }],
+    ['json', { outputFile: 'test-results/results.json' }],
+    ['allure-playwright', { outputFolder: 'allure-results' }]
   ],
   use: {
     actionTimeout: 0,
     trace: 'on-first-retry',
-    baseURL: 'https://opensource-demo.orangehrmlive.com/',
+    baseURL: getBaseUrl(),
   },
   projects: getProjects(),
 }); 
