@@ -1,5 +1,4 @@
-import { expect, Page } from '@playwright/test';
-import { getDemoBlazeCredentials } from '../config/env';
+import { Page } from '@playwright/test';
 import { BasePage } from './basePage';
 import { CartPage } from './cartPage';
 import { ProductDetailsPage } from './productDetailsPage';
@@ -30,17 +29,12 @@ export class HomePage extends BasePage {
   async gotoHome() {
     await this.page.goto(this.defaultUrl);
     await this.page.waitForLoadState('domcontentloaded');
-    await expect(this.locator(this.productStoreLink).first()).toBeVisible();
+    await this.expectVisible(this.productStoreLink);
   }
 
   async openLoginModal() {
     await this.click(this.loginLink);
     await this.expectVisible(this.usernameInput);
-    await this.page.waitForTimeout(300);
-  }
-
-  async clickLoginButton() {
-    await this.click(this.loginButton);
   }
 
   async signUp(username: string, password: string) {
@@ -55,28 +49,23 @@ export class HomePage extends BasePage {
   }
 
   async login(username: string, password: string) {
-    await this.click(this.loginLink);
+    await this.openLoginModal();
 
-    await this.expectVisible(this.usernameInput);
+    await this.submitLogin(username, password);
 
-    await this.fillCredentialsAndSubmit(username, password);
-
-    await this.expectVisible(this.logoutLink);
+    await this.expectLoggedIn();
   }
 
-  async attemptLogin(username: string, password: string) {
-    await this.click(this.loginLink);
+  async loginExpectFailure(username: string, password: string) {
+    await this.openLoginModal();
 
-    await this.expectVisible(this.usernameInput);
-
-    await this.fillCredentialsAndSubmit(username, password);
+    await this.submitLogin(username, password);
   }
 
-  async loginAsValidUser() {
-    const { username, password } = getDemoBlazeCredentials();
+  async submitEmptyLogin() {
+    await this.openLoginModal();
 
-    await this.gotoHome();
-    await this.login(username, password);
+    await this.submitLogin('', '');
   }
 
   async logout() {
@@ -101,17 +90,16 @@ export class HomePage extends BasePage {
     await this.expectVisible(this.logoutLink);
   }
 
-  private async fillCredentialsAndSubmit(
+  async isHomePageVisible(): Promise<boolean> {
+    return this.isVisible(this.productStoreLink);
+  }
+
+  private async submitLogin(
     username: string,
     password: string
   ) {
     await this.fill(this.usernameInput, username);
     await this.fill(this.passwordInput, password);
     await this.click(this.loginButton);
-  }
-
-
-  async isHomePageVisible(): Promise<boolean> {
-    return this.isVisible(this.productStoreLink);
   }
 }

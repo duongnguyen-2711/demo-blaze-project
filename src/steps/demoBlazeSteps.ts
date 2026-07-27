@@ -1,25 +1,30 @@
 import { Page } from '@playwright/test';
 import { HomePage } from '../pages/homePage';
-import { CartPage } from '../pages/cartPage';
-import { ProductDetailsPage } from '../pages/productDetailsPage';
+import { getDemoBlazeCredentials } from '../config/env';
 
 export class DemoBlazeSteps {
-  constructor(private readonly page: Page) {}
+  constructor(private readonly page: Page) { }
 
-  async loginAndGoHome() {
+  async loginAndGoHome(): Promise<HomePage> {
+    const { username, password } = getDemoBlazeCredentials();
     const homePage = new HomePage(this.page);
-    await homePage.loginAsValidUser();
+
     await homePage.gotoHome();
+    await homePage.login(username, password);
+
     return homePage;
   }
 
-  async addProductToCart(productName: string) {
+  async addProductToCart(productName: string): Promise<void> {
     const homePage = new HomePage(this.page);
-    const productDetailsPage = await homePage.openProduct(productName);
-    await productDetailsPage.addToCart();
+
+    const productDetailsPage =
+        await homePage.openProduct(productName);
+
+    await productDetailsPage.addCurrentProductToCart();
+
     await homePage.gotoHome();
-    return homePage;  
-  }
+}
 
   async openCart() {
     const homePage = new HomePage(this.page);
@@ -34,11 +39,10 @@ export class DemoBlazeSteps {
     return cartPage;
   }
 
-  async clearCart() {
+  async clearCart(): Promise<void> {
     const homePage = new HomePage(this.page);
     const cartPage = await homePage.openCart();
-    await cartPage.deleteFirstItem();
-    await cartPage.expectEmptyState();
-    return homePage;
+
+    await cartPage.clearCart();
   }
 }

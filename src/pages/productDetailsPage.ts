@@ -9,7 +9,7 @@ export class ProductDetailsPage extends BasePage {
     super(page);
   }
 
-  async addToCart() {
+  async addCurrentProductToCart() {
     await this.expectVisible(this.productNameHeading);
     await this.click(this.addToCartButton);
     await this.page.waitForLoadState('domcontentloaded');
