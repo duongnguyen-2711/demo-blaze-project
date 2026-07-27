@@ -33,10 +33,13 @@ export class HomePage extends BasePage {
     await expect(this.locator(this.productStoreLink).first()).toBeVisible();
   }
 
-  async loginWithoutCre() {
+  async openLoginModal() {
     await this.click(this.loginLink);
     await this.expectVisible(this.usernameInput);
     await this.page.waitForTimeout(300);
+  }
+
+  async clickLoginButton() {
     await this.click(this.loginButton);
   }
 

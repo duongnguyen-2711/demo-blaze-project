@@ -17,9 +17,10 @@ test.describe('DemoBlaze E2E automation', () => {
 
   test('shows validation when login fields are empty', { tag: ['@login', '@regression'] }, async ({ page, homePage }) => {
     await homePage.gotoHome();
-    await homePage.loginWithoutCre();
+    await homePage.openLoginModal();
 
     const dialogPromise = page.waitForEvent('dialog');
+    homePage.clickLoginButton(); // Don't await - dialog blocks until accepted
 
     const dialog = await dialogPromise;
 
