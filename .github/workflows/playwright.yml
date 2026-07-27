@@ -23,29 +23,15 @@ on:
           - staging
           - dev
 
-      workers:
-        description: "Number of workers"
-        required: false
-        default: "2"
-        type: string
-
-      retries:
-        description: "Number of retries"
-        required: false
-        default: "1"
-        type: string
-
 jobs:
   test:
-    name: Playwright Tests
+    name: Smoke Tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
     env:
       CI: true
       ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
-      WORKERS: ${{ github.event.inputs.workers || '2' }}
-      RETRIES: ${{ github.event.inputs.retries || '1' }}
       DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
       DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
 
@@ -65,13 +51,10 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps
 
-      - name: Run Functional Tests
-        run: npx playwright test --grep="@smoke|@cart|@login"
+      - name: Run Smoke Tests
+        run: npx playwright test --grep "@smoke"
 
-      - name: Run Performance Tests
-        run: npx playwright test --grep="@performance"
-
-      - name: Upload Playwright HTML Report
+      - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4
         with:

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('DemoBlaze API automation', () => {
-  test('returns product entries from the public catalog endpoint', { tag: ['@api', '@regression'] }, async ({ request }) => {
+  test('returns product entries from the public catalog endpoint', { tag: ['smoke', '@api', '@regression'] }, async ({ request }) => {
     const response = await request.get('https://api.demoblaze.com/entries');
 
     expect(response.ok()).toBeTruthy();

@@ -2,7 +2,7 @@ import { test, expect } from './support/fixtures';
 import testData from '../test-data/demo-blaze-test-data.json';
 
 test.describe('DemoBlaze E2E automation', () => {
-  test('logs in with valid credentials and reaches the home page', { tag: ['@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
+  test('logs in with valid credentials and reaches the home page', { tag: ['smoke', '@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
     const homePage = await demoBlazeSteps.loginAndGoHome();
     await homePage.expectLoggedIn();
     await expect(page).toHaveURL(/demoblaze/);
