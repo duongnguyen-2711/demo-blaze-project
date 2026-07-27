@@ -14,33 +14,83 @@ on:
   workflow_dispatch:
     inputs:
       environment:
-        description: "Environment to run against"
-        required: false
-        default: "staging"
+        description: Target environment
+        required: true
+        default: staging
         type: choice
         options:
-          - prod
-          - staging
           - dev
+          - staging
+          - prod
+
+      browser:
+        description: Browser
+        required: true
+        default: chromium
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+          - all
+
+      workers:
+        description: Workers
+        required: true
+        default: "2"
+        type: string
+
+      retries:
+        description: Retries
+        required: true
+        default: "1"
+        type: string
 
 jobs:
-  test:
-    name: Smoke Tests
+
+  playwright:
     runs-on: ubuntu-latest
+
     timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+
+      matrix:
+        suite:
+          - name: Smoke
+            tag: "@smoke"
+
+          - name: Login
+            tag: "@login"
+
+          - name: Cart
+            tag: "@cart"
+
+          - name: Regression
+            tag: "@regression"
+
+    name: ${{ matrix.suite.name }}
 
     env:
       CI: true
+
       ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+
+      BROWSER: ${{ github.event.inputs.browser || 'chromium' }}
+
+      WORKERS: ${{ github.event.inputs.workers || '2' }}
+
+      RETRIES: ${{ github.event.inputs.retries || '1' }}
+
       DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
       DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
 
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
@@ -48,24 +98,22 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
+      - name: Install Playwright
         run: npx playwright install --with-deps
 
-      - name: Run Smoke Tests
-        run: npx playwright test --grep "@smoke"
+      - name: Run ${{ matrix.suite.name }}
+        run: |
+          npx playwright test \
+            --grep "${{ matrix.suite.tag }}"
 
-      - name: Upload Playwright Report
+      - name: Upload Report
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report
-          if-no-files-found: ignore
 
-      - name: Upload Test Results
-        if: always()
         uses: actions/upload-artifact@v4
+
         with:
-          name: test-results
-          path: test-results
-          if-no-files-found: ignore
+          name: ${{ matrix.suite.name }}-Report
+
+          path: |
+            playwright-report
+            test-results
