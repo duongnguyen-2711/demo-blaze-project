@@ -1,20 +1,22 @@
-name: Playwright CI
+name: Playwright Regression
 
 on:
-  push:
-    branches:
-      - main
-      - master
-
-  pull_request:
-    branches:
-      - main
-      - master
-
   workflow_dispatch:
     inputs:
+
+      suite:
+        description: Test Suite
+        required: true
+        default: regression
+        type: choice
+        options:
+          - regression
+          - login
+          - cart
+          - smoke
+
       environment:
-        description: Target environment
+        description: Target Environment
         required: true
         default: staging
         type: choice
@@ -46,31 +48,18 @@ on:
         default: "1"
         type: string
 
+  schedule:
+    - cron: "0 18 * * *"
+
 jobs:
 
-  playwright:
+  regression:
+
+    name: ${{ github.event_name == 'schedule' && 'Nightly Regression' || format('{0} Tests', github.event.inputs.suite) }}
+
     runs-on: ubuntu-latest
 
-    timeout-minutes: 30
-
-    strategy:
-      fail-fast: false
-
-      matrix:
-        suite:
-          - name: Smoke
-            tag: "@smoke"
-
-          - name: Login
-            tag: "@login"
-
-          - name: Cart
-            tag: "@cart"
-
-          - name: Regression
-            tag: "@regression"
-
-    name: ${{ matrix.suite.name }}
+    timeout-minutes: 45
 
     env:
       CI: true
@@ -101,19 +90,19 @@ jobs:
       - name: Install Playwright
         run: npx playwright install --with-deps
 
-      - name: Run ${{ matrix.suite.name }}
+      - name: Run Tests
         run: |
-          npx playwright test \
-            --grep "${{ matrix.suite.tag }}"
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            npx playwright test --grep "@regression"
+          else
+            npx playwright test --grep "@${{ github.event.inputs.suite }}"
+          fi
 
       - name: Upload Report
         if: always()
-
         uses: actions/upload-artifact@v4
-
         with:
-          name: ${{ matrix.suite.name }}-Report
-
+          name: Test-Report
           path: |
             playwright-report
             test-results
