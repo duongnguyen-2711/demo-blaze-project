@@ -1,52 +1,32 @@
-import { test as base, expect } from '@playwright/test';
-import { LoginPage } from '../../src/pages/loginPage';
-import { SearchPage } from '../../src/pages/searchPage';
+import { test as base } from '@playwright/test';
+import { DemoBlazeSteps } from '../../src/steps/demoBlazeSteps';
+import { HomePage } from '../../src/pages/homePage';
+import { CartPage } from '../../src/pages/cartPage';
+import { ProductDetailsPage } from '../../src/pages/productDetailsPage';
 
-// Define the types for our custom fixtures
-type CustomFixtures = {
-  loginPage: LoginPage;
-  searchPage: SearchPage;
-  authenticatedSearchPage: SearchPage;
+export type DemoBlazeFixtures = {
+  demoBlazeSteps: DemoBlazeSteps;
+  homePage: HomePage;
+  cartPage: CartPage;
+  productDetailsPage: ProductDetailsPage;
 };
 
-// Extend the base test with our custom fixtures
-export const test = base.extend<CustomFixtures>({
-  // Login page fixture - basic initialization
-  loginPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    await loginPage.goto();
-    await loginPage.waitForLoginForm();
-    await use(loginPage);
+export const test = base.extend<DemoBlazeFixtures>({
+  demoBlazeSteps: async ({ page }, use) => {
+    const demoBlazeSteps = new DemoBlazeSteps(page);
+    await use(demoBlazeSteps);
+  },
+  homePage: async ({ page }, use) => {
+    await use(new HomePage(page));
   },
 
-  // Search page fixture - basic initialization
-  searchPage: async ({ page }, use) => {
-    const searchPage = new SearchPage(page);
-    await searchPage.goto();
-    await searchPage.waitForSearchField();
-    await use(searchPage);
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
   },
 
-  // Authenticated search page fixture - includes login flow
-  authenticatedSearchPage: async ({ page }, use) => {
-    const loginPage = new LoginPage(page);
-    const searchPage = new SearchPage(page);
-    
-    // Login first to access search functionality
-    await loginPage.goto();
-    await loginPage.waitForLoginForm();
-    await loginPage.login('Admin', 'admin123');
-    
-    // Assert login successful using direct expect
-    await expect(loginPage.dashboardTitleLocator).toBeVisible();
-    await expect(page).toHaveURL(/.*dashboard.*/);
-    
-    // Navigate to search page
-    await searchPage.goto();
-    await searchPage.waitForSearchField();
-    
-    await use(searchPage);
-  }
+  productDetailsPage: async ({ page }, use) => {
+    await use(new ProductDetailsPage(page));
+  },
 });
 
-export { expect }; 
+export { expect } from '@playwright/test';

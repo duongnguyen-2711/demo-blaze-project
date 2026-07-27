@@ -1,0 +1,32 @@
+{
+  "validCredentials": [
+    {
+      "description": "a valid user",
+      "username": "demo",
+      "password": "demo"
+    }
+  ],
+  "invalidCredentials": [
+    {
+      "description": "an invalid user",
+      "username": "not-a-user",
+      "password": "wrong-password"
+    }
+  ],
+  "products": [
+    {
+      "name": "Samsung galaxy s6"
+    },
+    {
+      "name": "Nokia lumia 1520"
+    }
+  ],
+  "orderDetails": {
+    "name": "QA Tester",
+    "country": "Singapore",
+    "city": "Singapore",
+    "card": "4111111111111111",
+    "month": "07",
+    "year": "2028"
+  }
+}
