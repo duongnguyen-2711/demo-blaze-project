@@ -1,35 +1,27 @@
-# OrangeHRM Playwright Test Suite
+# DemoBlaze Playwright Test Suite
 
-A comprehensive test suite for OrangeHRM demo application using Playwright with TypeScript.
+A Playwright + TypeScript automation framework for the DemoBlaze login and cart flow, aligned with the QA automation assignment requirements.
 
 ## Features
 
-- **Cross-browser testing** (Chrome, Firefox, Safari)
-- **Data-driven tests** for login and search functionality
-- **Page Object Model** implementation
-- **Custom test fixtures** for easy setup and teardown
-- **Environment-based configuration** supporting dev, staging, and prod
-- **Comprehensive test coverage** including security and edge cases
-- **GitLab CI/CD integration** with automated testing
+- Cross-browser testing with Chromium, Firefox, and WebKit
+- Page Object Model for maintainable UI automation
+- Environment-based configuration for DemoBlaze credentials and base URL
+- CI-ready GitHub Actions workflow
+- Smoke and regression coverage for login and cart scenarios
 
 ## Environment Configuration
 
-The test suite supports multiple environments through environment variables:
+The test suite uses DemoBlaze with environment variables for credentials and base URL.
 
 ### Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `ENVIRONMENT` or `ENV` | Target environment (dev, staging, prod) | `prod` |
-| `BASE_URL` | Custom base URL (overrides environment defaults) | (varies by environment) |
-
-### Environment URLs
-
-| Environment | Default URL |
-|-------------|-------------|
-| **Development** | `https://dev-demo.orangehrmlive.com` |
-| **Staging** | `https://staging-demo.orangehrmlive.com` |
-| **Production** | `https://opensource-demo.orangehrmlive.com` |
+| `BASE_URL` | Custom base URL override | `https://www.demoblaze.com/` |
+| `DEMO_BLAZE_USERNAME` | DemoBlaze username | `` |
+| `DEMO_BLAZE_PASSWORD` | DemoBlaze password | `!` |
 
 ### Usage Examples
 
@@ -63,13 +55,14 @@ ENVIRONMENT=staging BASE_URL=https://my-staging-app.com npm test
 
 | Script | Description |
 |--------|-------------|
-| `npm test` | Run all tests (production environment) |
-| `npm run test:dev` | Run tests in development environment |
-| `npm run test:staging` | Run tests in staging environment |
-| `npm run test:prod` | Run tests in production environment |
-| `npm run test:smoke` | Run smoke tests only |
-| `npm run test:api` | Run API tests only |
-| `npm run test:performance` | Run performance tests only |
+| `npm test` | Run the DemoBlaze Playwright suite |
+| `npm run test:regression` | Run regression tests only |
+| `npm run test:login` | Run login-related tests |
+| `npm run test:cart` | Run cart-related tests |
+| `npm run test:report` | Open the Playwright HTML report |
+| `npm run allure:generate` | Generate the Allure report |
+| `npm run allure:open` | Open the Allure report |
+| `npm run allure:report` | Generate and open the Allure report |
 
 ## Project Structure
 
@@ -77,28 +70,19 @@ ENVIRONMENT=staging BASE_URL=https://my-staging-app.com npm test
 test-prj/
 ├── src/
 │   ├── pages/
-│   │   ├── basePage.ts
-│   │   ├── loginPage.ts
-│   │   └── searchPage.ts
-│   ├── config/
-│   │   └── env.ts
-│   └── factories/
-│       └── userFactory.ts
+│   │   └── demoBlazePage.ts
+│   └── config/
+│       └── env.ts
 ├── tests/
-│   ├── login.spec.ts
-│   ├── search.spec.ts
-│   ├── api-tests.spec.ts
-│   ├── performance-tests.spec.ts
-│   └── support/
-│       └── fixtures.ts
+│   └── demo-blaze.spec.ts
 ├── test-data/
-│   ├── login-test-data.json
-│   └── search-test-data.json
+│   └── demo-blaze-test-data.json
+├── .github/
+│   └── workflows/
+│       └── playwright.yml
 ├── test-results/
 ├── playwright-report/
-├── allure-results/
 ├── package.json
-├── package-lock.json
 ├── playwright.config.ts
 ├── tsconfig.json
 ├── eslint.config.mjs
@@ -128,33 +112,18 @@ npm run test:webkit
 
 ### Running by Test Tags
 
-The test suite supports running tests by specific tags for targeted testing:
-
-#### Essential Test Tags
 ```bash
-# Run smoke tests (critical path tests)
-npm run test:smoke
+# Run regression tests
+npm run test:regression
 
-# Run API tests
-npm run test:api
+# Run login tests
+npm run test:login
 
-# Run performance tests
-npm run test:performance
+# Run cart tests
+npm run test:cart
 
 # Run tests in debug mode
 npm run test:debug
-```
-
-#### Advanced Tag Usage
-```bash
-# Run tests with multiple tags
-npx playwright test --grep="@api @smoke"
-
-# Run tests excluding specific tags
-npx playwright test --grep-invert="@performance"
-
-# Run tests with custom tag combinations
-npx playwright test --grep="@smoke|@api"
 ```
 
 ### Linting
@@ -162,22 +131,15 @@ npx playwright test --grep="@smoke|@api"
 npm run lint
 ```
 
-### Test Tag Support
-
-The GitLab CI pipeline supports running tests by tags using environment variables:
+### Browser Selection
 
 ```bash
-# Run smoke tests (critical path)
-TEST_TAG="@smoke"
-
-# Run API tests
-TEST_TAG="@api"
-
-# Run performance tests
-TEST_TAG="@performance"
-
-# Run tests with custom browser
+# Run on Chromium
 BROWSER="chromium"
+
+# Run on Firefox
 BROWSER="firefox"
+
+# Run on WebKit
 BROWSER="webkit"
 ```

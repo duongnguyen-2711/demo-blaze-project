@@ -1,13 +1,15 @@
-import { Page, expect, Locator } from '@playwright/test';
+import { expect, Locator, Page } from '@playwright/test';
 import { getBaseUrl } from '../config/env';
 
 export class BasePage {
-  public readonly page: Page;
-  protected defaultUrl: string;
+  constructor(public readonly page: Page) { }
 
-  constructor(page: Page) {
-    this.page = page;
-    this.defaultUrl = getBaseUrl();
+  protected get defaultUrl() {
+    return getBaseUrl();
+  }
+
+  protected $(selector: string): Locator {
+    return this.page.locator(selector);
   }
 
   async goto(url?: string) {
@@ -26,53 +28,47 @@ export class BasePage {
     await expect(this.page).toHaveURL(new RegExp(substring));
   }
 
-  async click(selector: string | Locator) {
-    if (typeof selector === 'string') {
-      await this.page.click(selector);
-    } else {
-      await selector.click();
-    }
+  async click(selector: string) {
+    await this.locator(selector).click();
   }
-
-  async type(selector: string | Locator, text: string) {
-    if (typeof selector === 'string') {
-      await this.page.fill(selector, text);
-    } else {
-      await selector.fill(text);
-    }
+  async type(selector: string, text: string) {
+    await this.expectVisible(selector);
+    await this.locator(selector).fill(text);
   }
 
   async waitForSelector(selector: string) {
     return this.page.waitForSelector(selector);
   }
 
-  async isVisible(selector: string | Locator): Promise<boolean> {
-    if (typeof selector === 'string') {
-      return this.page.isVisible(selector);
-    } else {
-      return selector.isVisible();
-    }
+  async isVisible(selector: string) {
+    return this.locator(selector).isVisible();
   }
 
-  async getText(selector: string | Locator): Promise<string> {
-    if (typeof selector === 'string') {
-      return (await this.page.textContent(selector)) ?? '';
-    } else {
-      return (await selector.textContent()) ?? '';
-    }
+  async getText(selector: string) {
+    return (await this.locator(selector).textContent()) ?? '';
   }
 
-  async getAttribute(selector: string | Locator, attribute: string): Promise<string | null> {
-    if (typeof selector === 'string') {
-      return this.page.getAttribute(selector, attribute);
-    } else {
-      return selector.getAttribute(attribute);
-    }
+  async getAttribute(selector: string, attribute: string) {
+    return this.locator(selector).getAttribute(attribute);
   }
 
-  async waitForNavigation() {
-    await this.page.waitForNavigation();
+  protected locator(selector: string): Locator {
+    return this.page.locator(selector);
   }
 
-  // Add more common utilities as needed
-} 
+  async fill(selector: string, text: string) {
+    await this.locator(selector).fill(text);
+  }
+
+  async expectVisible(selector: string) {
+    await expect(this.locator(selector)).toBeVisible();
+  }
+
+  async expectContainsText(selector: string, text: string) {
+    await expect(this.locator(selector)).toContainText(text);
+  }
+
+  async expectCount(selector: string, count: number) {
+    await expect(this.locator(selector)).toHaveCount(count);
+  }
+}

@@ -1,0 +1,60 @@
+name: Playwright CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to run against'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+          - prod
+          - staging
+          - dev
+      workers:
+        description: 'Number of workers'
+        required: false
+        default: '2'
+        type: string
+      retries:
+        description: 'Number of retries'
+        required: false
+        default: '1'
+        type: string
+
+jobs:
+  test:
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+      - name: Run Playwright tests
+        env:
+          DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
+          DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
+          ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+          WORKERS: ${{ github.event.inputs.workers || '2' }}
+          RETRIES: ${{ github.event.inputs.retries || '1' }}
+        run: |
+          npx playwright test --grep="@smoke|@cart|@login"
+          npx playwright test --grep="@performance"
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore

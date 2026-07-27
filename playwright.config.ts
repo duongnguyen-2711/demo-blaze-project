@@ -1,68 +1,67 @@
 import { defineConfig, devices } from '@playwright/test';
 import { getBaseUrl } from './src/config/env';
 
-const getProjects = () => {
-  const browserFilter = process.env.BROWSER || 'all';
-  
-  const projects = [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    }
-  ];
+const environment = (process.env.ENVIRONMENT || process.env.ENV || 'staging').toLowerCase();
+const workerCount = Number(process.env.WORKERS || '2');
+const retryCount = Number(process.env.RETRIES || '0');
+const browserFilter = (process.env.BROWSER || 'chromium').toLowerCase();
+const browserList = browserFilter.split(',').map((browser) => browser.trim()).filter(Boolean);
 
-  if (browserFilter === 'all') {
-    return projects;
-  }
-  
-  const browsers = browserFilter.toLowerCase().split(',').map(b => b.trim());
-  return projects.filter(project => {
-    const projectName = project.name.toLowerCase();
-    return browsers.some(browser => {
-      switch (browser) {
-        case 'chrome':
-        case 'chromium':
-          return projectName.includes('chrome') || projectName.includes('chromium');
-        case 'firefox':
-          return projectName.includes('firefox');
-        case 'safari':
-        case 'webkit':
-          return projectName.includes('safari') || projectName.includes('webkit');
-        default:
-          return false;
+const projects = [
+  {
+    name: 'chromium',
+    use: { ...devices['Desktop Chrome'] },
+  },
+  {
+    name: 'firefox',
+    use: { ...devices['Desktop Firefox'] },
+  },
+  {
+    name: 'webkit',
+    use: { ...devices['Desktop Safari'] },
+  },
+];
+
+const selectedProjects = browserList.includes('all')
+  ? projects
+  : projects.filter((project) => browserList.some((browser) => {
+      if (browser === 'chrome' || browser === 'chromium') {
+        return project.name === 'chromium';
       }
-    });
-  });
-};
+      if (browser === 'firefox') {
+        return project.name === 'firefox';
+      }
+      if (browser === 'safari' || browser === 'webkit') {
+        return project.name === 'webkit';
+      }
+      return false;
+    }));
+
+process.env.ENVIRONMENT = environment;
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 30 * 1000,
+  testMatch: ['**/*.spec.ts'],
+  timeout: 90 * 1000,
   expect: {
-    timeout: 5000
+    timeout: 10 * 1000,
   },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  retries: retryCount,
+  workers: workerCount,
   reporter: [
-    ['html'],
+    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['list'],
     ['junit', { outputFile: 'test-results/junit.xml' }],
     ['json', { outputFile: 'test-results/results.json' }],
-    ['allure-playwright', { outputFolder: 'allure-results' }]
   ],
   use: {
-    actionTimeout: 0,
-    trace: 'on-first-retry',
     baseURL: getBaseUrl(),
+    headless: false,
+    trace: 'on-first-retry',
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
   },
-  projects: getProjects(),
-}); 
+  projects: selectedProjects,
+});
