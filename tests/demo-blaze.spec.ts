@@ -2,18 +2,18 @@ import { test, expect } from './support/fixtures';
 import testData from '../test-data/demo-blaze-test-data.json';
 
 test.describe('DemoBlaze E2E automation', () => {
-  // test('logs in with valid credentials and reaches the home page', { tag: ['@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
-  //   const homePage = await demoBlazeSteps.loginAndGoHome();
-  //   await homePage.expectLoggedIn();
-  //   await expect(page).toHaveURL(/demoblaze/);
-  // });
+  test('logs in with valid credentials and reaches the home page', { tag: ['@smoke', '@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
+    const homePage = await demoBlazeSteps.loginAndGoHome();
+    await homePage.expectLoggedIn();
+    await expect(page).toHaveURL(/demoblaze/);
+  });
 
-  // test('logs out after a successful login', { tag: ['@login', '@regression'] }, async ({ demoBlazeSteps }) => {
-  //   const homePage = await demoBlazeSteps.loginAndGoHome();
-  //   await homePage.logout();
+  test('logs out after a successful login', { tag: ['@login', '@regression'] }, async ({ demoBlazeSteps }) => {
+    const homePage = await demoBlazeSteps.loginAndGoHome();
+    await homePage.logout();
 
-  //   expect(homePage.isHomePageVisible).toBeTruthy();
-  // });
+    expect(homePage.isHomePageVisible).toBeTruthy();
+  });
 
   test('shows validation when login fields are empty', { tag: ['@login', '@regression'] }, async ({ page, homePage }) => {
     await homePage.gotoHome();
@@ -29,23 +29,23 @@ test.describe('DemoBlaze E2E automation', () => {
     await dialog.accept();
   });
 
-  // for (const invalid of testData.invalidCredentials) {
-  //   test(`rejects invalid credentials for ${invalid.description}`, { tag: ['@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
-  //     const homePage = await demoBlazeSteps.loginAndGoHome();
-  //     await homePage.attemptLogin(invalid.username, invalid.password);
+  for (const invalid of testData.invalidCredentials) {
+    test(`rejects invalid credentials for ${invalid.description}`, { tag: ['@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
+      const homePage = await demoBlazeSteps.loginAndGoHome();
+      await homePage.attemptLogin(invalid.username, invalid.password);
 
-  //     const [dialog] = await Promise.all([
-  //       page.waitForEvent('dialog'),
-  //       homePage.attemptLogin('', ''),
-  //     ]);
+      const [dialog] = await Promise.all([
+        page.waitForEvent('dialog'),
+        homePage.attemptLogin('', ''),
+      ]);
 
-  //     expect(dialog.message()).toBe(
-  //       'Please fill out Username and Password.'
-  //     );
+      expect(dialog.message()).toBe(
+        'Please fill out Username and Password.'
+      );
 
-  //     await dialog.accept();
-  //   });
-  // }
+      await dialog.accept();
+    });
+  }
 
   test('adds a product to cart and places an order', { tag: ['@cart', '@regression'] }, async ({ page, demoBlazeSteps }) => {
     await demoBlazeSteps.loginAndGoHome();
