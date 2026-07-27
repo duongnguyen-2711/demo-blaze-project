@@ -8,42 +8,52 @@ test.describe('DemoBlaze E2E automation', () => {
     await expect(page).toHaveURL(/demoblaze/);
   });
 
-  test('logs out after a successful login', { tag: ['@login', '@regression'] }, async ({ demoBlazeSteps }) => {
-    const homePage = await demoBlazeSteps.loginAndGoHome();
-    await homePage.logout();
+  test('logs out after a successful login', { tag: ['@login', '@regression'] },
+    async ({ demoBlazeSteps }) => {
+      const homePage = await demoBlazeSteps.loginAndGoHome();
 
-    expect(homePage.isHomePageVisible).toBeTruthy();
-  });
+      await homePage.logout();
 
-  test('shows validation when login fields are empty', { tag: ['@login', '@regression'] }, async ({ page, homePage }) => {
-    await homePage.gotoHome();
-    await homePage.openLoginModal();
+      expect(await homePage.isHomePageVisible()).toBeTruthy();
+    }
+  );
 
-    const dialogPromise = page.waitForEvent('dialog');
-    homePage.clickLoginButton(); // Don't await - dialog blocks until accepted
+  test('shows validation when login fields are empty', { tag: ['@login', '@regression'] },
+    async ({ page, homePage }) => {
+      await homePage.gotoHome();
 
-    const dialog = await dialogPromise;
+      const dialogPromise = page.waitForEvent('dialog');
 
-    expect(dialog.type()).toBe('alert');
-    expect(dialog.message()).toBe('Please fill out Username and Password.');
+      void homePage.submitEmptyLogin();
 
-    await dialog.accept();
-  });
+      const dialog = await dialogPromise;
 
-  test('rejects login with invalid credentials',{ tag: ['@login', '@regression'] },
-  async ({ page, demoBlazeSteps }) => {
-    const homePage = await demoBlazeSteps.loginAndGoHome();
+      expect(dialog.type()).toBe('alert');
+      expect(dialog.message()).toBe(
+        'Please fill out Username and Password.'
+      );
 
-    const [dialog] = await Promise.all([
-      page.waitForEvent('dialog'),
-      homePage.attemptLogin('invalidUser', 'invalidPassword'),
-    ]);
+      await dialog.accept();
+    }
+  );
 
-    expect(dialog.message()).toBe('Wrong password.');
+  test('rejects login with invalid credentials', { tag: ['@login', '@regression'] },
+    async ({ page, demoBlazeSteps }) => {
+      const homePage = await demoBlazeSteps.loginAndGoHome();
 
-    await dialog.accept();
-  }
-);
+      const [dialog] = await Promise.all([
+        page.waitForEvent('dialog'),
+        homePage.loginExpectFailure(
+          'invalidUser',
+          'invalidPassword'
+        ),
+      ]);
+
+      expect(dialog.message()).toBe('Wrong password.');
+
+      await dialog.accept();
+    }
+  );
 
   test('adds a product to cart and places an order', { tag: ['@cart', '@regression'] }, async ({ page, demoBlazeSteps }) => {
     await demoBlazeSteps.loginAndGoHome();

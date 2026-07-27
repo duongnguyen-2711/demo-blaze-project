@@ -70,4 +70,11 @@ export class CartPage extends BasePage {
   async expectOrderPlaced() {
     await this.expectContainsText(this.confirmationText, 'Thank you for your purchase!');
   }
+
+  async clearCart() {
+    while (await this.locator(this.deleteItemButton).count() > 0) {
+        await this.deleteFirstItem();
+        await this.page.waitForTimeout(500);
+    }
+}
 }
