@@ -1,0 +1,108 @@
+name: Playwright Regression
+
+on:
+  workflow_dispatch:
+    inputs:
+
+      suite:
+        description: Test Suite
+        required: true
+        default: regression
+        type: choice
+        options:
+          - regression
+          - login
+          - cart
+          - smoke
+
+      environment:
+        description: Target Environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+      browser:
+        description: Browser
+        required: true
+        default: chromium
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+          - all
+
+      workers:
+        description: Workers
+        required: true
+        default: "2"
+        type: string
+
+      retries:
+        description: Retries
+        required: true
+        default: "1"
+        type: string
+
+  schedule:
+    - cron: "0 18 * * *"
+
+jobs:
+
+  regression:
+
+    name: ${{ github.event_name == 'schedule' && 'Nightly Regression' || format('{0} Tests', github.event.inputs.suite) }}
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    env:
+      CI: true
+
+      ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+
+      BROWSER: ${{ github.event.inputs.browser || 'chromium' }}
+
+      WORKERS: ${{ github.event.inputs.workers || '2' }}
+
+      RETRIES: ${{ github.event.inputs.retries || '1' }}
+
+      DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
+      DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
+
+    steps:
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps
+
+      - name: Run Tests
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            npx playwright test --grep "@regression"
+          else
+            npx playwright test --grep "@${{ github.event.inputs.suite }}"
+          fi
+
+      - name: Upload Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test-Report
+          path: |
+            playwright-report
+            test-results

@@ -1,0 +1,57 @@
+name: Playwright Smoke CI
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  smoke:
+    name: Smoke Tests
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    env:
+      CI: true
+
+      ENVIRONMENT: staging
+      BROWSER: chromium
+      WORKERS: 2
+      RETRIES: 1
+
+      DEMO_BLAZE_USERNAME: ${{ secrets.DEMO_BLAZE_USERNAME }}
+      DEMO_BLAZE_PASSWORD: ${{ secrets.DEMO_BLAZE_PASSWORD }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps
+
+      - name: Run Smoke Tests
+        run: npx playwright test --grep "@smoke"
+
+      - name: Upload Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smoke-Report
+          path: |
+            playwright-report
+            test-results

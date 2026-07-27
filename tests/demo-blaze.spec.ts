@@ -30,23 +30,20 @@ test.describe('DemoBlaze E2E automation', () => {
     await dialog.accept();
   });
 
-  for (const invalid of testData.invalidCredentials) {
-    test(`rejects invalid credentials for ${invalid.description}`, { tag: ['@login', '@regression'] }, async ({ page, demoBlazeSteps }) => {
-      const homePage = await demoBlazeSteps.loginAndGoHome();
-      await homePage.attemptLogin(invalid.username, invalid.password);
+  test('rejects login with invalid credentials',{ tag: ['@login', '@regression'] },
+  async ({ page, demoBlazeSteps }) => {
+    const homePage = await demoBlazeSteps.loginAndGoHome();
 
-      const [dialog] = await Promise.all([
-        page.waitForEvent('dialog'),
-        homePage.attemptLogin('', ''),
-      ]);
+    const [dialog] = await Promise.all([
+      page.waitForEvent('dialog'),
+      homePage.attemptLogin('invalidUser', 'invalidPassword'),
+    ]);
 
-      expect(dialog.message()).toBe(
-        'Please fill out Username and Password.'
-      );
+    expect(dialog.message()).toBe('Wrong password.');
 
-      await dialog.accept();
-    });
+    await dialog.accept();
   }
+);
 
   test('adds a product to cart and places an order', { tag: ['@cart', '@regression'] }, async ({ page, demoBlazeSteps }) => {
     await demoBlazeSteps.loginAndGoHome();

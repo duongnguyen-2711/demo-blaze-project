@@ -48,8 +48,8 @@ export default defineConfig({
   },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  retries: retryCount,
-  workers: workerCount,
+  retries: process.env.CI ? retryCount : 0,
+  workers: process.env.CI ? workerCount : undefined,
   reporter: [
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
     ['list'],
@@ -58,7 +58,7 @@ export default defineConfig({
   ],
   use: {
     baseURL: getBaseUrl(),
-    headless: process.env.CI ? true : false,
+    headless: !!process.env.CI,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

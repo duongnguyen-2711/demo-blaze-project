@@ -88,17 +88,20 @@ export function getBaseUrl(): string {
   return getAppConfig().baseUrl;
 }
 
-export function getDemoBlazeCredentials(): { username: string; password: string } {
+export function getDemoBlazeCredentials(): {
+  username: string;
+  password: string;
+} {
   const { username, password } = getAppConfig().credentials;
 
-  if (username && password) {
-    return { username, password };
+  if (!username || !password) {
+    throw new Error(
+      'Missing DEMO_BLAZE_USERNAME or DEMO_BLAZE_PASSWORD. ' +
+      'Please configure them in your .env file or GitHub Secrets.'
+    );
   }
 
-  return {
-    username: 'demo',
-    password: 'demo',
-  };
+  return { username, password };
 }
 
 export function getTimeouts() {
